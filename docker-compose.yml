@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: curebuddy-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - curebuddy-db-data:/workspace/db
+      - curebuddy-uploads:/workspace/data/uploads
+      - curebuddy-indices:/workspace/data/indices
+    environment:
+      - DATABASE_URL=sqlite:///./db/curebuddy.db
+      - SECRET_KEY=prod-secret-key-curebuddy-987654321
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+    restart: always
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: curebuddy-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: always
+
+volumes:
+  curebuddy-db-data:
+  curebuddy-uploads:
+  curebuddy-indices:
